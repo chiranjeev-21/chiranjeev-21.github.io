@@ -1,114 +1,62 @@
 # Personal Universe deployment
 
-The cinematic redesign is in production: **`main`** deploys to
-**https://chiranjeev.vercel.app**. `feature/cinematic-universe` is its working
-branch. The original portfolio is preserved on **`og-portfolio`**; the CJ OS,
-3D CJ Universe and Engineering Workbench designs keep their own branches.
+Production: **https://chiranjeev-21.github.io/**
 
-## Vercel previews
+Source: **https://github.com/chiranjeev-21/chiranjeev-21.github.io**
 
-1. Sign in to [Vercel](https://vercel.com/dashboard).
-2. Open the existing portfolio project connected to `chiranjeev-21/ME`.
-3. Confirm **Settings > Git** still points to this repository.
-4. Keep Production branch tracking on **`main`**.
-5. In **Deployments**, filter by the branch you want to review (e.g. `feature/cinematic-universe`).
-6. Wait for **Ready**, open its details, and use **Visit** or **Copy URL**.
-7. Prefer the branch URL for ongoing review; a commit URL is an immutable snapshot.
+The original `chiranjeev-21/ME` repository and its Vercel configuration are
+preserved. Production updates now belong in the user-site repository above.
+GitHub Pages requires `<username>.github.io` for a root site; `chiranjeev.github.io`
+would require ownership of the GitHub account `chiranjeev`. No paid domain or
+Vercel service is needed for the current address.
 
-Vercel normally creates Preview deployments automatically on a non-main branch
-push. No separate project, database, model service, or paid API is required.
+## Automatic deployment
 
-Build settings are supplied by `vercel.json`:
+`.github/workflows/pages.yml` installs dependencies on Node 24, lints, tests,
+and runs `npm run build:pages`. GitHub Actions uploads `dist` and deploys it to
+the `github-pages` environment. Repository **Settings > Pages > Source** must
+be **GitHub Actions**.
 
-- Framework: **Vite**
-- Build command: **`npm run build`**
-- Output directory: **`dist`**
-- GitHub API: **`api/github-pinned.js`**, Node function with a bounded upstream request
+Pushes to `main`, manual **Actions > Deploy portfolio to GitHub Pages > Run
+workflow**, and the daily 06:17 UTC schedule trigger deployment. Scheduled runs
+refresh repository metadata without rebuilding on every visitor request.
+GitHub may disable schedules after 60 days without repository activity; a push
+or manually re-enabling the workflow restores them.
 
-Preview URLs may use the project's existing **Deployment Protection** and require
-Vercel sign-in. A sign-in page does not mean the build failed.
+## Static GitHub feed
 
-## Direct routes must survive refresh
+Pages cannot run the former Vercel function. `scripts/build-pages.cjs` runs
+the existing public-repository handler at build time and writes
+`dist/api/github-pinned.json`. Only public metadata is emitted; the built-in
+Actions token stays in the build environment and is never shipped to browsers.
+Exact public pins are preferred when accessible; recent public repositories
+remain the keyless fallback. The UI shows the snapshot refresh timestamp.
+If GitHub is unavailable, the build fails and the last working deployment stays
+online rather than publishing an empty feed.
 
-```text
-/projects/crimeclix
-/writing/retrieval-is-not-evidence
-/playbox
-/world/hush?mode=explore        (previous CJ Universe link → /#hush)
-```
+Development and ordinary Vercel builds retain `/api/github-pinned`.
+The `github-pages` Vite mode requests `/api/github-pinned.json`.
 
-`vercel.json` rewrites only `/world/*`, `/projects/*`, `/writing/*`, and the
-single `/playbox` path to the client entry point. **Do not replace these with a
-global rewrite that sends `/api/*` to `index.html`.** Static assets live under
-`/images/*`, `/resume/*`,
-and `/assets/*` (Earth textures in `/assets/orbit`, credits in
-`/assets/CREDITS.txt`). Fonts are self-hosted in the build; no font CDN is used.
+## Direct routes and assets
 
-## GitHub feed
+The Pages build emits real `index.html` entry points for the Playbox, all project
+and note routes, repository dossiers in the snapshot, and legacy `/world/*`
+links. This makes direct visits and refreshes return HTTP 200 after Pages'
+normal directory redirect. `404.html` loads the app for unknown paths, including
+dossiers added since the last snapshot; genuinely unknown routes retain the
+app's not-found view. Unknown paths still have an HTTP 404 status.
 
-`GET /api/github-pinned` uses the same handler in Vite development and Vercel.
+Assets, fonts, textures, and the original resume remain root-relative.
+`.nojekyll` prevents Jekyll processing.
 
-| Result                                             | Visitor sees                                             |
-| -------------------------------------------------- | -------------------------------------------------------- |
-| Valid optional token and public pins               | Exact **pinned public repositories**                     |
-| No usable token or no public pins                  | Live **recent public repositories**, explicitly not pins |
-| GitHub unavailable/rate-limited or no public repos | Clearly labeled **local fallback**                       |
-
-No token is required for the recent-repository feed. Request timeouts and short
-fallback caching keep transient failures from turning into a long-lived fake
-“live” state. The browser also validates the response.
-
-### Optional: enable exact profile pins
-
-1. Sign in to GitHub and click your avatar, then **Settings**.
-2. Open **Developer settings > Personal access tokens > Fine-grained tokens**.
-3. Click **Generate new token** and complete authentication.
-4. Name it `portfolio-public-pins`, choose an expiration, and select your personal
-   account as Resource owner.
-5. Choose **Public repositories**. Do not grant private-repository or write access.
-6. Leave unnecessary permissions unset, generate the token, and copy it once.
-7. In Vercel, open the project, then **Settings > Environment Variables**.
-8. Add `GITHUB_TOKEN` as a **Secret** for **Preview** and **Production** as desired.
-   Apply it to Production and any preview branches if branch restrictions are offered.
-9. Optionally add `GITHUB_PROFILE_LOGIN=chiranjeev-21` as a Config variable.
-10. Save and **redeploy**. Changed variables do not update older deployments.
-11. Check `/api/github-pinned`: `"source":"github","selection":"pinned"` confirms
-    exact pins. `"recent"` is the usable keyless fallback, not an exact pin result.
-
-Never put this credential in `VITE_*`, source code, screenshots, or commits.
-Locally, copy `.env.example` to ignored `.env.local`, fill optional values, and
-restart `npm run dev`. Expired credentials should be rotated in Vercel.
-
-## Verification
+## Local verification
 
 ```powershell
-npm ci
-npm run build
 npm run lint
 npm test
-npx playwright install chromium
-npm run test:e2e
+npm run build:pages
+npm run preview
 ```
 
-For a production-client smoke check, first build and then set
-`PORTFOLIO_PREVIEW=1` when running the browser suite. The preview server is static:
-browser fixtures can exercise the client, while the actual function is tested
-separately through the development middleware or Vercel.
-
-The opt-in live network check uses `LIVE_GITHUB=1`. Routine tests use deterministic
-GitHub fixtures so upstream rate limits are not confused with UI regressions.
-
-## Promote deliberately
-
-Work on `feature/cinematic-universe` (or another branch) and review its Preview.
-Then fast-forward or merge it into `main` — that is the step that changes
-https://chiranjeev.vercel.app. Do not merge the alternate design branches into
-`main`; they intentionally provide different experiences. To restore the
-original site, deploy or merge `og-portfolio`.
-
-## References
-
-- [Vercel Git deployments](https://vercel.com/docs/git)
-- [Preview and Production environments](https://vercel.com/docs/deployments/environments)
-- [Environment variables](https://vercel.com/docs/environment-variables)
-- [GitHub personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+Node 24+ is required for native TypeScript loading in the Pages script and tests.
+`npm run build` remains the ordinary Vite build for development or Vercel.

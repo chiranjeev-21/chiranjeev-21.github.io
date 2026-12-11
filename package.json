@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:pages": "tsc && vite build --mode github-pages && node scripts/build-pages.cjs",
     "preview": "vite preview",
     "lint": "eslint src --ext .ts,.tsx --report-unused-disable-directives --max-warnings 0",
     "lint:fix": "eslint src --ext .ts,.tsx --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "type-check": "tsc --noEmit",
-    "test": "node --test tests\\github-pinned.test.cjs tests\\content.test.cjs tests\\routes.test.cjs tests\\scenes.test.cjs tests\\playbox.test.cjs",
+    "test": "node --test tests/github-pinned.test.cjs tests/content.test.cjs tests/routes.test.cjs tests/scenes.test.cjs tests/playbox.test.cjs tests/pages.test.cjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

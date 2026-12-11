@@ -95,7 +95,11 @@ export function useGitHubFeed(): GitHubFeedState {
 
     const loadFeed = async () => {
       try {
-        const response = await fetch('/api/github-pinned', {
+        const endpoint =
+          import.meta.env.MODE === 'github-pages'
+            ? '/api/github-pinned.json'
+            : '/api/github-pinned';
+        const response = await fetch(endpoint, {
           signal: controller.signal,
           headers: {
             Accept: 'application/json',

@@ -6,8 +6,8 @@ toward an orbital sunrise, descends into who I am and what I have built, and
 closes on an eclipse over the same coastline.
 
 React 18 · TypeScript · Vite · GSAP (ScrollTrigger, SplitText) · Motion · raw
-WebGL 2 · CSS Modules. Deployed on Vercel with one serverless function for the
-live GitHub feed.
+WebGL 2 · CSS Modules. Hosted at **https://chiranjeev-21.github.io/** on GitHub
+Pages, with a public GitHub feed refreshed daily by GitHub Actions.
 
 ## The six chapters
 
@@ -170,10 +170,10 @@ Remove-Item Env:\LIVE_GITHUB
   Real stills can be added later as project imagery.
 - Earth's atmosphere is thickened (~5×) so it reads at portfolio scale.
 - GitHub projects show public repository metadata (description, language, topics),
-  never inferred case studies; with no live feed they say so instead of
-  showing stale entries.
-- GitHub pins need an optional server-side token (see `.env.example`); without
-  one the feed shows recent public repositories and labels them as such.
+  never inferred case studies. Pages serves a daily snapshot with its refresh
+  timestamp; if that cannot load, the UI labels the local fallback.
+- Pages uses the built-in Actions token for public pins, falling back to recent
+  public repositories. No personal token or Vercel function is required.
 
 Asset credits: [`public/assets/CREDITS.txt`](public/assets/CREDITS.txt).
 Deployment: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).

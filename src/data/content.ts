@@ -309,7 +309,12 @@ export function buildContent(feed: GitHubFeed): PortfolioContent {
     )
       continue;
     // This site's own repository is the portfolio itself, not one of the projects in it.
-    if (/^https?:\/\/github\.com\/chiranjeev-21\/me(?:\/|$)/i.test(sourceUrl)) continue;
+    if (
+      /^https?:\/\/github\.com\/chiranjeev-21\/(?:me|chiranjeev-21\.github\.io)(?:\/|$)/i.test(
+        sourceUrl
+      )
+    )
+      continue;
     ids.add(item.id);
     urls.add(canonical);
     names.add(displayName);
