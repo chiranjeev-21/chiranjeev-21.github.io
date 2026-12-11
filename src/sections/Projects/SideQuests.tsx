@@ -38,6 +38,7 @@ export function SideQuests({
     <p className={`u-label ${styles.feedState}`} data-loading={feed.isLoading}>
       <span className={styles.feedDot} aria-hidden="true" />
       <span>{feedLabel(feed)}</span>
+      {import.meta.env.MODE === 'github-pages' && live && feed.notice && <span>{feed.notice}</span>}
     </p>
   );
 

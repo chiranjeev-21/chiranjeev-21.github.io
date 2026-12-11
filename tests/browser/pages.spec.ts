@@ -22,7 +22,7 @@ test('Pages production build serves its snapshot, assets, and refreshable deep l
   for (const [path, heading] of [
     ['/projects/crimeclix', 'CrimeClix'],
     ['/writing/retrieval-is-not-evidence', 'Retrieval is not evidence.'],
-    ['/playbox', 'Playbox'],
+    ['/playbox', 'The playbox.'],
   ]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
